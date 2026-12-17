@@ -1,0 +1,378 @@
+{
+  "state": {
+    "drafts": 1,
+    "feedback": "",
+    "format_issues": [],
+    "request": "Облік лабораторних робіт: викладач створює лабораторні роботи для дисципліни з дедлайном. Студенти груп здають роботи, одну роботу можна здати повторно. Викладач ставить бал і пише коментар до кожної здачі.",
+    "db_schema": {
+      "title": "Система обліку лабораторних робіт",
+      "tables": [
+        {
+          "name": "teachers",
+          "columns": [
+            {
+              "name": "id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "full_name",
+              "type": "varchar(100)",
+              "nullable": false
+            },
+            {
+              "name": "email",
+              "type": "varchar(100)",
+              "nullable": false
+            }
+          ],
+          "primary_key": [
+            "id"
+          ],
+          "foreign_keys": []
+        },
+        {
+          "name": "academic_groups",
+          "columns": [
+            {
+              "name": "id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "name",
+              "type": "varchar(50)",
+              "nullable": false
+            }
+          ],
+          "primary_key": [
+            "id"
+          ],
+          "foreign_keys": []
+        },
+        {
+          "name": "students",
+          "columns": [
+            {
+              "name": "id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "group_id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "full_name",
+              "type": "varchar(100)",
+              "nullable": false
+            },
+            {
+              "name": "email",
+              "type": "varchar(100)",
+              "nullable": false
+            }
+          ],
+          "primary_key": [
+            "id"
+          ],
+          "foreign_keys": [
+            {
+              "column": "group_id",
+              "ref_table": "academic_groups",
+              "ref_column": "id"
+            }
+          ]
+        },
+        {
+          "name": "disciplines",
+          "columns": [
+            {
+              "name": "id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "title",
+              "type": "varchar(150)",
+              "nullable": false
+            }
+          ],
+          "primary_key": [
+            "id"
+          ],
+          "foreign_keys": []
+        },
+        {
+          "name": "lab_works",
+          "columns": [
+            {
+              "name": "id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "discipline_id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "teacher_id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "title",
+              "type": "varchar(200)",
+              "nullable": false
+            },
+            {
+              "name": "description",
+              "type": "text",
+              "nullable": true
+            },
+            {
+              "name": "deadline",
+              "type": "timestamp",
+              "nullable": false
+            },
+            {
+              "name": "max_score",
+              "type": "numeric(5,2)",
+              "nullable": false
+            }
+          ],
+          "primary_key": [
+            "id"
+          ],
+          "foreign_keys": [
+            {
+              "column": "discipline_id",
+              "ref_table": "disciplines",
+              "ref_column": "id"
+            },
+            {
+              "column": "teacher_id",
+              "ref_table": "teachers",
+              "ref_column": "id"
+            }
+          ]
+        },
+        {
+          "name": "submissions",
+          "columns": [
+            {
+              "name": "id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "lab_work_id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "student_id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "attempt_number",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "submission_date",
+              "type": "timestamp",
+              "nullable": false
+            },
+            {
+              "name": "solution_url",
+              "type": "text",
+              "nullable": false
+            },
+            {
+              "name": "score",
+              "type": "numeric(5,2)",
+              "nullable": true
+            },
+            {
+              "name": "comment",
+              "type": "text",
+              "nullable": true
+            },
+            {
+              "name": "graded_at",
+              "type": "timestamp",
+              "nullable": true
+            }
+          ],
+          "primary_key": [
+            "id"
+          ],
+          "foreign_keys": [
+            {
+              "column": "lab_work_id",
+              "ref_table": "lab_works",
+              "ref_column": "id"
+            },
+            {
+              "column": "student_id",
+              "ref_table": "students",
+              "ref_column": "id"
+            }
+          ]
+        }
+      ],
+      "assumptions": [
+        "Кожен студент закріплений за однією академічною групою.",
+        "Кожна повторна здача роботи зберігається як окремий запис з інкрементним номером спроби attempt_number.",
+        "Поля score, comment та graded_at заповнюються викладачем під час оцінювання і до перевірки мають значення NULL.",
+        "Лабораторна робота створюється конкретним викладачем у межах визначеної дисципліни."
+      ]
+    },
+    "norm_review": {
+      "normal_form": "3NF",
+      "issues": []
+    },
+    "index_review": {
+      "indexes": [
+        {
+          "table": "students",
+          "columns": [
+            "email"
+          ],
+          "unique": true,
+          "reason": "Забезпечення унікальності електронних адрес студентів та швидкого пошуку при авторизації."
+        },
+        {
+          "table": "students",
+          "columns": [
+            "group_id"
+          ],
+          "unique": false,
+          "reason": "Індексація зовнішнього ключа для оптимізації вибірки студентів конкретної академічної групи та операцій JOIN."
+        },
+        {
+          "table": "lab_works",
+          "columns": [
+            "discipline_id"
+          ],
+          "unique": false,
+          "reason": "Індексація зовнішнього ключа для прискорення фільтрації лабораторних робіт за дисципліною."
+        },
+        {
+          "table": "lab_works",
+          "columns": [
+            "teacher_id"
+          ],
+          "unique": false,
+          "reason": "Індексація зовнішнього ключа для швидкого пошуку лабораторних робіт, закріплених за викладачем."
+        },
+        {
+          "table": "submissions",
+          "columns": [
+            "lab_work_id",
+            "student_id",
+            "attempt_number"
+          ],
+          "unique": true,
+          "reason": "Забезпечення унікальності номера спроби здачі лабораторної роботи кожним окремим студентом."
+        },
+        {
+          "table": "submissions",
+          "columns": [
+            "student_id"
+          ],
+          "unique": false,
+          "reason": "Індексація зовнішнього ключа для швидкого пошуку всіх зданих робіт студента."
+        }
+      ]
+    },
+    "verdict": {
+      "decision": "APPROVE",
+      "comments": []
+    },
+    "stop_reason": "approved",
+    "report": "# Система обліку лабораторних робіт\n\n## Таблиці\n\n### teachers\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| id | integer | ні | PK |\n| full_name | varchar(100) | ні |  |\n| email | varchar(100) | ні |  |\n\n### academic_groups\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| id | integer | ні | PK |\n| name | varchar(50) | ні |  |\n\n### students\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| id | integer | ні | PK |\n| group_id | integer | ні | FK academic_groups.id |\n| full_name | varchar(100) | ні |  |\n| email | varchar(100) | ні |  |\n\n### disciplines\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| id | integer | ні | PK |\n| title | varchar(150) | ні |  |\n\n### lab_works\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| id | integer | ні | PK |\n| discipline_id | integer | ні | FK disciplines.id |\n| teacher_id | integer | ні | FK teachers.id |\n| title | varchar(200) | ні |  |\n| description | text | так |  |\n| deadline | timestamp | ні |  |\n| max_score | numeric(5,2) | ні |  |\n\n### submissions\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| id | integer | ні | PK |\n| lab_work_id | integer | ні | FK lab_works.id |\n| student_id | integer | ні | FK students.id |\n| attempt_number | integer | ні |  |\n| submission_date | timestamp | ні |  |\n| solution_url | text | ні |  |\n| score | numeric(5,2) | так |  |\n| comment | text | так |  |\n| graded_at | timestamp | так |  |\n\n## Індекси\n\n- UNIQUE students (email): Забезпечення унікальності електронних адрес студентів та швидкого пошуку при авторизації.\n- students (group_id): Індексація зовнішнього ключа для оптимізації вибірки студентів конкретної академічної групи та операцій JOIN.\n- lab_works (discipline_id): Індексація зовнішнього ключа для прискорення фільтрації лабораторних робіт за дисципліною.\n- lab_works (teacher_id): Індексація зовнішнього ключа для швидкого пошуку лабораторних робіт, закріплених за викладачем.\n- UNIQUE submissions (lab_work_id, student_id, attempt_number): Забезпечення унікальності номера спроби здачі лабораторної роботи кожним окремим студентом.\n- submissions (student_id): Індексація зовнішнього ключа для швидкого пошуку всіх зданих робіт студента.\n\n## Нормалізація: 3NF\n\nЗауважень немає.\n\n## Припущення\n\n- Кожен студент закріплений за однією академічною групою.\n- Кожна повторна здача роботи зберігається як окремий запис з інкрементним номером спроби attempt_number.\n- Поля score, comment та graded_at заповнюються викладачем під час оцінювання і до перевірки мають значення NULL.\n- Лабораторна робота створюється конкретним викладачем у межах визначеної дисципліни.\n\n## Рішення\n\nAPPROVE, чернеток: 1, причина зупинки: approved."
+  },
+  "trace": [
+    {
+      "t": 0.0,
+      "author": "db_schema_team",
+      "node": "intake@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 18.84,
+      "author": "data_modeler",
+      "node": "data_modeler@1",
+      "route": null,
+      "text": "{\n  \"title\": \"Система обліку лабораторних робіт\",\n  \"tables\": [\n    {\n      \"name\": \"teachers\",\n      \"columns\": [\n        {\n          \"name\": \"id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"full_name\",\n          \"type\": \"varchar(100)\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"email\",\n          \"type\": \"varchar(100)\",\n          \"nullable\": false\n        }\n      ],\n      \"primary_key\": [\"id\"],\n      \"foreign_keys\": []\n    },\n    {\n      \"name\": \"academic_groups\",\n      \"columns\": [\n        {\n          \"name\": \"id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"name\",\n          \"type\": \"varchar(50)\",\n          \"nullable\": false\n        }\n      ],\n      \"primary_key\": [\"id\"],\n      \"foreign_keys\": []\n    },\n    {\n      \"name\": \"students\",\n      \"columns\": [\n        {\n          \"name\": \"id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"group_id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"full_name\",\n          \"type\": \"varchar(100)\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"email\",\n          \"type\": \"varchar(100)\",\n          \"nullable\": false\n        }\n      ],\n      \"primary_key\": [\"id\"],\n      \"foreign_keys\": [\n        {\n          \"column\": \"group_id\",\n          \"ref_table\": \"academic_groups\",\n          \"ref_column\": \"id\"\n        }\n      ]\n    },\n    {\n      \"name\": \"disciplines\",\n      \"columns\": [\n        {\n          \"name\": \"id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"title\",\n          \"type\": \"varchar(150)\",\n          \"nullable\": false\n        }\n      ],\n      \"primary_key\": [\"id\"],\n      \"foreign_keys\": []\n    },\n    {\n      \"name\": \"lab_works\",\n      \"columns\": [\n        {\n          \"name\": \"id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"discipline_id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"teacher_id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"title\",\n          \"type\": \"varchar(200)\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"description\",\n          \"type\": \"text\",\n          \"nullable\": true\n        },\n        {\n          \"name\": \"deadline\",\n          \"type\": \"timestamp\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"max_score\",\n          \"type\": \"numeric(5,2)\",\n          \"nullable\": false\n        }\n      ],\n      \"primary_key\": [\"id\"],\n      \"foreign_keys\": [\n        {\n          \"column\": \"discipline_id\",\n          \"ref_table\": \"disciplines\",\n          \"ref_column\": \"id\"\n        },\n        {\n          \"column\": \"teacher_id\",\n          \"ref_table\": \"teachers\",\n          \"ref_column\": \"id\"\n        }\n      ]\n    },\n    {\n      \"name\": \"submissions\",\n      \"columns\": [\n        {\n          \"name\": \"id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"lab_work_id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"student_id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"attempt_number\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"submission_date\",\n          \"type\": \"timestamp\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"solution_url\",\n          \"type\": \"text\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"score\",\n          \"type\": \"numeric(5,2)\",\n          \"nullable\": true\n        },\n        {\n          \"name\": \"comment\",\n          \"type\": \"text\",\n          \"nullable\": true\n        },\n        {\n          \"name\": \"graded_at\",\n          \"type\": \"timestamp\",\n          \"nullable\": true\n        }\n      ],\n      \"primary_key\": [\"id\"],\n      \"foreign_keys\": [\n        {\n          \"column\": \"lab_work_id\",\n          \"ref_table\": \"lab_works\",\n          \"ref_column\": \"id\"\n        },\n        {\n          \"column\": \"student_id\",\n          \"ref_table\": \"students\",\n          \"ref_column\": \"id\"\n        }\n      ]\n    }\n  ],\n  \"assumptions\": [\n    \"Кожен студент закріплений за однією академічною групою.\",\n    \"Кожна повторна здача роботи зберігається як окремий запис з інкрементним номером спроби attempt_number.\",\n    \"Поля score, comment та graded_at заповнюються викладачем під час оцінювання і до перевірки мають значення NULL.\",\n    \"Лабораторна робота створюється конкретним викладачем у межах визначеної дисципліни.\"\n  ]\n}"
+    },
+    {
+      "t": 18.86,
+      "author": "db_schema_team",
+      "node": "schema_check@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 27.93,
+      "author": "normalization_checker",
+      "node": "normalization_checker@1",
+      "route": null,
+      "text": "{\n  \"normal_form\": \"3NF\",\n  \"issues\": []\n}"
+    },
+    {
+      "t": 28.8,
+      "author": "index_advisor",
+      "node": "index_advisor@1",
+      "route": null,
+      "text": "{\"indexes\":[{\"table\":\"students\",\"columns\":[\"email\"],\"unique\":true,\"reason\":\"Забезпечення унікальності електронних адрес студентів та швидкого пошуку при авторизації.\"},{\"table\":\"students\",\"columns\":[\"group_id\"],\"unique\":false,\"reason\":\"Індексація зовнішнього ключа для оптимізації вибірки студентів конкретної академічної групи та операцій JOIN.\"},{\"table\":\"lab_works\",\"columns\":[\"discipline_id\"],\"unique\":false,\"reason\":\"Індексація зовнішнього ключа для прискорення фільтрації лабораторних робіт за дисципліною.\"},{\"table\":\"lab_works\",\"columns\":[\"teacher_id\"],\"unique\":false,\"reason\":\"Індексація зовнішнього ключа для швидкого пошуку лабораторних робіт, закріплених за викладачем.\"},{\"table\":\"submissions\",\"columns\":[\"lab_work_id\",\"student_id\",\"attempt_number\"],\"unique\":true,\"reason\":\"Забезпечення унікальності номера спроби здачі лабораторної роботи кожним окремим студентом.\"},{\"table\":\"submissions\",\"columns\":[\"student_id\"],\"unique\":false,\"reason\":\"Індексація зовнішнього ключа для швидкого пошуку всіх зданих робіт студента.\"}]}"
+    },
+    {
+      "t": 28.8,
+      "author": "db_schema_team",
+      "node": "reviews@1",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 32.78,
+      "author": "db_reviewer",
+      "node": "db_reviewer@1",
+      "route": null,
+      "text": "{\n  \"decision\": \"APPROVE\",\n  \"comments\": []\n}"
+    },
+    {
+      "t": 32.78,
+      "author": "db_schema_team",
+      "node": "gate@1",
+      "route": "publish",
+      "text": ""
+    },
+    {
+      "t": 32.78,
+      "author": "db_schema_team",
+      "node": "publish@1",
+      "route": null,
+      "text": "# Система обліку лабораторних робіт\n\n## Таблиці\n\n### teachers\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| id | integer | ні | PK |\n| full_name | varchar(100) | ні |  |\n| email | varchar(100) | ні |  |\n\n### academic_groups\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| id | integer | ні | PK |\n| name | varchar(50) | ні |  |\n\n### students\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| id | integer | ні | PK |\n| group_id | integer | ні | FK academic_groups.id |\n| full_name | varchar(100) | ні |  |\n| email | varchar(100) | ні |  |\n\n### disciplines\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| id | integer | ні | PK |\n| title | varchar(150) | ні |  |\n\n### lab_works\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| id | integer | ні | PK |\n| discipline_id | integer | ні | FK disciplines.id |\n| teacher_id | integer | ні | FK teachers.id |\n| title | varchar(200) | ні |  |\n| description | text | так |  |\n| deadline | timestamp | ні |  |\n| max_score | numeric(5,2) | ні |  |\n\n### submissions\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| id | integer | ні | PK |\n| lab_work_id | integer | ні | FK lab_works.id |\n| student_id | integer | ні | FK students.id |\n| attempt_number | integer | ні |  |\n| submission_date | timestamp | ні |  |\n| solution_url | text | ні |  |\n| score | numeric(5,2) | так |  |\n| comment | text | так |  |\n| graded_at | timestamp | так |  |\n\n## Індекси\n\n- UNIQUE students (email): Забезпечення унікальності електронних адрес студентів та швидкого пошуку при авторизації.\n- students (group_id): Індексація зовнішнього ключа для оптимізації вибірки студентів конкретної академічної групи та операцій JOIN.\n- lab_works (discipline_id): Індексація зовнішнього ключа для прискорення фільтрації лабораторних робіт за дисципліною.\n- lab_works (teacher_id): Індексація зовнішнього ключа для швидкого пошуку лабораторних робіт, закріплених за викладачем.\n- UNIQUE submissions (lab_work_id, student_id, attempt_number): Забезпечення унікальності номера спроби здачі лабораторної роботи кожним окремим студентом.\n- submissions (student_id): Індексація зовнішнього ключа для швидкого пошуку всіх зданих робіт студента.\n\n## Нормалізація: 3NF\n\nЗауважень немає.\n\n## Припущення\n\n- Кожен студент закріплений за однією академічною групою.\n- Кожна повторна здача роботи зберігається як окремий запис з інкрементним номером спроби attempt_number.\n- Поля score, comment та graded_at заповнюються викладачем під час оцінювання і до перевірки мають значення NULL.\n- Лабораторна робота створюється конкретним викладачем у межах визначеної дисципліни.\n\n## Рішення\n\nAPPROVE, чернеток: 1, причина зупинки: approved."
+    }
+  ],
+  "llm_calls": {
+    "data_modeler": 1,
+    "normalization_checker": 1,
+    "index_advisor": 1,
+    "db_reviewer": 1
+  },
+  "tokens": {
+    "data_modeler": 2653,
+    "normalization_checker": 1848,
+    "index_advisor": 2074,
+    "db_reviewer": 2090
+  },
+  "seconds": 32.79
+}

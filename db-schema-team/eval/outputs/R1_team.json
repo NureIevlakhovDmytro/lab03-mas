@@ -1,0 +1,431 @@
+{
+  "state": {
+    "drafts": 1,
+    "feedback": "",
+    "format_issues": [],
+    "request": "Бібліотека університету: студенти беруть примірники книг на певний строк. Книга має кількох авторів і жанр, примірників однієї книги може бути кілька. За прострочення нараховується штраф.",
+    "db_schema": {
+      "title": "База даних бібліотеки університету",
+      "tables": [
+        {
+          "name": "genres",
+          "columns": [
+            {
+              "name": "id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "name",
+              "type": "varchar(100)",
+              "nullable": false
+            }
+          ],
+          "primary_key": [
+            "id"
+          ],
+          "foreign_keys": []
+        },
+        {
+          "name": "authors",
+          "columns": [
+            {
+              "name": "id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "first_name",
+              "type": "varchar(100)",
+              "nullable": false
+            },
+            {
+              "name": "last_name",
+              "type": "varchar(100)",
+              "nullable": false
+            }
+          ],
+          "primary_key": [
+            "id"
+          ],
+          "foreign_keys": []
+        },
+        {
+          "name": "books",
+          "columns": [
+            {
+              "name": "id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "title",
+              "type": "varchar(255)",
+              "nullable": false
+            },
+            {
+              "name": "genre_id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "publication_year",
+              "type": "integer",
+              "nullable": true
+            }
+          ],
+          "primary_key": [
+            "id"
+          ],
+          "foreign_keys": [
+            {
+              "column": "genre_id",
+              "ref_table": "genres",
+              "ref_column": "id"
+            }
+          ]
+        },
+        {
+          "name": "book_authors",
+          "columns": [
+            {
+              "name": "book_id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "author_id",
+              "type": "integer",
+              "nullable": false
+            }
+          ],
+          "primary_key": [
+            "book_id",
+            "author_id"
+          ],
+          "foreign_keys": [
+            {
+              "column": "book_id",
+              "ref_table": "books",
+              "ref_column": "id"
+            },
+            {
+              "column": "author_id",
+              "ref_table": "authors",
+              "ref_column": "id"
+            }
+          ]
+        },
+        {
+          "name": "book_copies",
+          "columns": [
+            {
+              "name": "id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "book_id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "inventory_number",
+              "type": "varchar(50)",
+              "nullable": false
+            }
+          ],
+          "primary_key": [
+            "id"
+          ],
+          "foreign_keys": [
+            {
+              "column": "book_id",
+              "ref_table": "books",
+              "ref_column": "id"
+            }
+          ]
+        },
+        {
+          "name": "students",
+          "columns": [
+            {
+              "name": "id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "student_card_number",
+              "type": "varchar(50)",
+              "nullable": false
+            },
+            {
+              "name": "first_name",
+              "type": "varchar(100)",
+              "nullable": false
+            },
+            {
+              "name": "last_name",
+              "type": "varchar(100)",
+              "nullable": false
+            },
+            {
+              "name": "email",
+              "type": "varchar(255)",
+              "nullable": false
+            }
+          ],
+          "primary_key": [
+            "id"
+          ],
+          "foreign_keys": []
+        },
+        {
+          "name": "loans",
+          "columns": [
+            {
+              "name": "id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "copy_id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "student_id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "loan_date",
+              "type": "date",
+              "nullable": false
+            },
+            {
+              "name": "due_date",
+              "type": "date",
+              "nullable": false
+            },
+            {
+              "name": "return_date",
+              "type": "date",
+              "nullable": true
+            }
+          ],
+          "primary_key": [
+            "id"
+          ],
+          "foreign_keys": [
+            {
+              "column": "copy_id",
+              "ref_table": "book_copies",
+              "ref_column": "id"
+            },
+            {
+              "column": "student_id",
+              "ref_table": "students",
+              "ref_column": "id"
+            }
+          ]
+        },
+        {
+          "name": "fines",
+          "columns": [
+            {
+              "name": "id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "loan_id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "amount",
+              "type": "numeric(10,2)",
+              "nullable": false
+            },
+            {
+              "name": "issued_date",
+              "type": "date",
+              "nullable": false
+            },
+            {
+              "name": "is_paid",
+              "type": "boolean",
+              "nullable": false
+            }
+          ],
+          "primary_key": [
+            "id"
+          ],
+          "foreign_keys": [
+            {
+              "column": "loan_id",
+              "ref_table": "loans",
+              "ref_column": "id"
+            }
+          ]
+        }
+      ],
+      "assumptions": [
+        "Кожна книга належить лише до одного жанру.",
+        "Зв'язок багато-до-багатьох між книгами та авторами реалізовано через проміжну таблицю book_authors.",
+        "Один фізичний примірник книги (book_copies) може одночасно перебувати в оренді не більше ніж в одній активній видачі (loans).",
+        "Штраф нараховується окремим записом у таблиці fines із посиланням на конкретний факт видачі (loans).",
+        "Якщо дата фактичного повернення книги (return_date) пізніша за планову (due_date), фіксується прострочення."
+      ]
+    },
+    "norm_review": {
+      "normal_form": "3NF",
+      "issues": []
+    },
+    "index_review": {
+      "indexes": [
+        {
+          "table": "book_authors",
+          "columns": [
+            "author_id"
+          ],
+          "unique": false,
+          "reason": "Індекс для зовнішнього ключа author_id для швидкого пошуку всіх книг конкретного автора та оптимізації JOIN-запитів."
+        },
+        {
+          "table": "book_copies",
+          "columns": [
+            "inventory_number"
+          ],
+          "unique": true,
+          "reason": "Забезпечення унікальності інвентарного номера фізичного примірника книги та швидкого пошуку під час видачі чи інвентаризації."
+        },
+        {
+          "table": "book_copies",
+          "columns": [
+            "book_id"
+          ],
+          "unique": false,
+          "reason": "Індекс для зовнішнього ключа book_id для швидкого пошуку наявних примірників обраної книги."
+        },
+        {
+          "table": "students",
+          "columns": [
+            "student_card_number"
+          ],
+          "unique": true,
+          "reason": "Забезпечення бізнес-правила унікальності номера студентського квитка та швидкого пошуку студента під час обслуговування."
+        },
+        {
+          "table": "loans",
+          "columns": [
+            "student_id"
+          ],
+          "unique": false,
+          "reason": "Індекс для зовнішнього ключа student_id для перевірки списку активних позик та історії користування бібліотекою студентом."
+        },
+        {
+          "table": "loans",
+          "columns": [
+            "copy_id"
+          ],
+          "unique": false,
+          "reason": "Індекс для зовнішнього ключа copy_id для швидкого визначення поточного статусу та історії видач конкретного примірника."
+        },
+        {
+          "table": "fines",
+          "columns": [
+            "loan_id"
+          ],
+          "unique": false,
+          "reason": "Індекс для зовнішнього ключа loan_id для швидкої перевірки наявності штрафів, пов'язаних із певною видачею книги."
+        }
+      ]
+    },
+    "verdict": {
+      "decision": "APPROVE",
+      "comments": []
+    },
+    "stop_reason": "approved",
+    "report": "# База даних бібліотеки університету\n\n## Таблиці\n\n### genres\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| id | integer | ні | PK |\n| name | varchar(100) | ні |  |\n\n### authors\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| id | integer | ні | PK |\n| first_name | varchar(100) | ні |  |\n| last_name | varchar(100) | ні |  |\n\n### books\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| id | integer | ні | PK |\n| title | varchar(255) | ні |  |\n| genre_id | integer | ні | FK genres.id |\n| publication_year | integer | так |  |\n\n### book_authors\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| book_id | integer | ні | PK, FK books.id |\n| author_id | integer | ні | PK, FK authors.id |\n\n### book_copies\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| id | integer | ні | PK |\n| book_id | integer | ні | FK books.id |\n| inventory_number | varchar(50) | ні |  |\n\n### students\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| id | integer | ні | PK |\n| student_card_number | varchar(50) | ні |  |\n| first_name | varchar(100) | ні |  |\n| last_name | varchar(100) | ні |  |\n| email | varchar(255) | ні |  |\n\n### loans\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| id | integer | ні | PK |\n| copy_id | integer | ні | FK book_copies.id |\n| student_id | integer | ні | FK students.id |\n| loan_date | date | ні |  |\n| due_date | date | ні |  |\n| return_date | date | так |  |\n\n### fines\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| id | integer | ні | PK |\n| loan_id | integer | ні | FK loans.id |\n| amount | numeric(10,2) | ні |  |\n| issued_date | date | ні |  |\n| is_paid | boolean | ні |  |\n\n## Індекси\n\n- book_authors (author_id): Індекс для зовнішнього ключа author_id для швидкого пошуку всіх книг конкретного автора та оптимізації JOIN-запитів.\n- UNIQUE book_copies (inventory_number): Забезпечення унікальності інвентарного номера фізичного примірника книги та швидкого пошуку під час видачі чи інвентаризації.\n- book_copies (book_id): Індекс для зовнішнього ключа book_id для швидкого пошуку наявних примірників обраної книги.\n- UNIQUE students (student_card_number): Забезпечення бізнес-правила унікальності номера студентського квитка та швидкого пошуку студента під час обслуговування.\n- loans (student_id): Індекс для зовнішнього ключа student_id для перевірки списку активних позик та історії користування бібліотекою студентом.\n- loans (copy_id): Індекс для зовнішнього ключа copy_id для швидкого визначення поточного статусу та історії видач конкретного примірника.\n- fines (loan_id): Індекс для зовнішнього ключа loan_id для швидкої перевірки наявності штрафів, пов'язаних із певною видачею книги.\n\n## Нормалізація: 3NF\n\nЗауважень немає.\n\n## Припущення\n\n- Кожна книга належить лише до одного жанру.\n- Зв'язок багато-до-багатьох між книгами та авторами реалізовано через проміжну таблицю book_authors.\n- Один фізичний примірник книги (book_copies) може одночасно перебувати в оренді не більше ніж в одній активній видачі (loans).\n- Штраф нараховується окремим записом у таблиці fines із посиланням на конкретний факт видачі (loans).\n- Якщо дата фактичного повернення книги (return_date) пізніша за планову (due_date), фіксується прострочення.\n\n## Рішення\n\nAPPROVE, чернеток: 1, причина зупинки: approved."
+  },
+  "trace": [
+    {
+      "t": 0.0,
+      "author": "db_schema_team",
+      "node": "intake@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 17.33,
+      "author": "data_modeler",
+      "node": "data_modeler@1",
+      "route": null,
+      "text": "{\n  \"title\": \"База даних бібліотеки університету\",\n  \"tables\": [\n    {\n      \"name\": \"genres\",\n      \"columns\": [\n        {\n          \"name\": \"id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"name\",\n          \"type\": \"varchar(100)\",\n          \"nullable\": false\n        }\n      ],\n      \"primary_key\": [\n        \"id\"\n      ],\n      \"foreign_keys\": []\n    },\n    {\n      \"name\": \"authors\",\n      \"columns\": [\n        {\n          \"name\": \"id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"first_name\",\n          \"type\": \"varchar(100)\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"last_name\",\n          \"type\": \"varchar(100)\",\n          \"nullable\": false\n        }\n      ],\n      \"primary_key\": [\n        \"id\"\n      ],\n      \"foreign_keys\": []\n    },\n    {\n      \"name\": \"books\",\n      \"columns\": [\n        {\n          \"name\": \"id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"title\",\n          \"type\": \"varchar(255)\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"genre_id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"publication_year\",\n          \"type\": \"integer\",\n          \"nullable\": true\n        }\n      ],\n      \"primary_key\": [\n        \"id\"\n      ],\n      \"foreign_keys\": [\n        {\n          \"column\": \"genre_id\",\n          \"ref_table\": \"genres\",\n          \"ref_column\": \"id\"\n        }\n      ]\n    },\n    {\n      \"name\": \"book_authors\",\n      \"columns\": [\n        {\n          \"name\": \"book_id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"author_id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        }\n      ],\n      \"primary_key\": [\n        \"book_id\",\n        \"author_id\"\n      ],\n      \"foreign_keys\": [\n        {\n          \"column\": \"book_id\",\n          \"ref_table\": \"books\",\n          \"ref_column\": \"id\"\n        },\n        {\n          \"column\": \"author_id\",\n          \"ref_table\": \"authors\",\n          \"ref_column\": \"id\"\n        }\n      ]\n    },\n    {\n      \"name\": \"book_copies\",\n      \"columns\": [\n        {\n          \"name\": \"id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"book_id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"inventory_number\",\n          \"type\": \"varchar(50)\",\n          \"nullable\": false\n        }\n      ],\n      \"primary_key\": [\n        \"id\"\n      ],\n      \"foreign_keys\": [\n        {\n          \"column\": \"book_id\",\n          \"ref_table\": \"books\",\n          \"ref_column\": \"id\"\n        }\n      ]\n    },\n    {\n      \"name\": \"students\",\n      \"columns\": [\n        {\n          \"name\": \"id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"student_card_number\",\n          \"type\": \"varchar(50)\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"first_name\",\n          \"type\": \"varchar(100)\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"last_name\",\n          \"type\": \"varchar(100)\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"email\",\n          \"type\": \"varchar(255)\",\n          \"nullable\": false\n        }\n      ],\n      \"primary_key\": [\n        \"id\"\n      ],\n      \"foreign_keys\": []\n    },\n    {\n      \"name\": \"loans\",\n      \"columns\": [\n        {\n          \"name\": \"id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"copy_id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"student_id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"loan_date\",\n          \"type\": \"date\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"due_date\",\n          \"type\": \"date\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"return_date\",\n          \"type\": \"date\",\n          \"nullable\": true\n        }\n      ],\n      \"primary_key\": [\n        \"id\"\n      ],\n      \"foreign_keys\": [\n        {\n          \"column\": \"copy_id\",\n          \"ref_table\": \"book_copies\",\n          \"ref_column\": \"id\"\n        },\n        {\n          \"column\": \"student_id\",\n          \"ref_table\": \"students\",\n          \"ref_column\": \"id\"\n        }\n      ]\n    },\n    {\n      \"name\": \"fines\",\n      \"columns\": [\n        {\n          \"name\": \"id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"loan_id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"amount\",\n          \"type\": \"numeric(10,2)\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"issued_date\",\n          \"type\": \"date\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"is_paid\",\n          \"type\": \"boolean\",\n          \"nullable\": false\n        }\n      ],\n      \"primary_key\": [\n        \"id\"\n      ],\n      \"foreign_keys\": [\n        {\n          \"column\": \"loan_id\",\n          \"ref_table\": \"loans\",\n          \"ref_column\": \"id\"\n        }\n      ]\n    }\n  ],\n  \"assumptions\": [\n    \"Кожна книга належить лише до одного жанру.\",\n    \"Зв'язок багато-до-багатьох між книгами та авторами реалізовано через проміжну таблицю book_authors.\",\n    \"Один фізичний примірник книги (book_copies) може одночасно перебувати в оренді не більше ніж в одній активній видачі (loans).\",\n    \"Штраф нараховується окремим записом у таблиці fines із посиланням на конкретний факт видачі (loans).\",\n    \"Якщо дата фактичного повернення книги (return_date) пізніша за планову (due_date), фіксується прострочення.\"\n  ]\n}"
+    },
+    {
+      "t": 17.33,
+      "author": "db_schema_team",
+      "node": "schema_check@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 22.4,
+      "author": "normalization_checker",
+      "node": "normalization_checker@1",
+      "route": null,
+      "text": "{\"normal_form\": \"3NF\", \"issues\": []}"
+    },
+    {
+      "t": 28.31,
+      "author": "index_advisor",
+      "node": "index_advisor@1",
+      "route": null,
+      "text": "{\n  \"indexes\": [\n    {\n      \"table\": \"book_authors\",\n      \"columns\": [\"author_id\"],\n      \"unique\": false,\n      \"reason\": \"Індекс для зовнішнього ключа author_id для швидкого пошуку всіх книг конкретного автора та оптимізації JOIN-запитів.\"\n    },\n    {\n      \"table\": \"book_copies\",\n      \"columns\": [\"inventory_number\"],\n      \"unique\": true,\n      \"reason\": \"Забезпечення унікальності інвентарного номера фізичного примірника книги та швидкого пошуку під час видачі чи інвентаризації.\"\n    },\n    {\n      \"table\": \"book_copies\",\n      \"columns\": [\"book_id\"],\n      \"unique\": false,\n      \"reason\": \"Індекс для зовнішнього ключа book_id для швидкого пошуку наявних примірників обраної книги.\"\n    },\n    {\n      \"table\": \"students\",\n      \"columns\": [\"student_card_number\"],\n      \"unique\": true,\n      \"reason\": \"Забезпечення бізнес-правила унікальності номера студентського квитка та швидкого пошуку студента під час обслуговування.\"\n    },\n    {\n      \"table\": \"loans\",\n      \"columns\": [\"student_id\"],\n      \"unique\": false,\n      \"reason\": \"Індекс для зовнішнього ключа student_id для перевірки списку активних позик та історії користування бібліотекою студентом.\"\n    },\n    {\n      \"table\": \"loans\",\n      \"columns\": [\"copy_id\"],\n      \"unique\": false,\n      \"reason\": \"Індекс для зовнішнього ключа copy_id для швидкого визначення поточного статусу та історії видач конкретного примірника.\"\n    },\n    {\n      \"table\": \"fines\",\n      \"columns\": [\"loan_id\"],\n      \"unique\": false,\n      \"reason\": \"Індекс для зовнішнього ключа loan_id для швидкої перевірки наявності штрафів, пов'язаних із певною видачею книги.\"\n    }\n  ]\n}"
+    },
+    {
+      "t": 28.32,
+      "author": "db_schema_team",
+      "node": "reviews@1",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 31.16,
+      "author": "db_reviewer",
+      "node": "db_reviewer@1",
+      "route": null,
+      "text": "{\n  \"decision\": \"APPROVE\",\n  \"comments\": []\n}"
+    },
+    {
+      "t": 31.17,
+      "author": "db_schema_team",
+      "node": "gate@1",
+      "route": "publish",
+      "text": ""
+    },
+    {
+      "t": 31.17,
+      "author": "db_schema_team",
+      "node": "publish@1",
+      "route": null,
+      "text": "# База даних бібліотеки університету\n\n## Таблиці\n\n### genres\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| id | integer | ні | PK |\n| name | varchar(100) | ні |  |\n\n### authors\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| id | integer | ні | PK |\n| first_name | varchar(100) | ні |  |\n| last_name | varchar(100) | ні |  |\n\n### books\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| id | integer | ні | PK |\n| title | varchar(255) | ні |  |\n| genre_id | integer | ні | FK genres.id |\n| publication_year | integer | так |  |\n\n### book_authors\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| book_id | integer | ні | PK, FK books.id |\n| author_id | integer | ні | PK, FK authors.id |\n\n### book_copies\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| id | integer | ні | PK |\n| book_id | integer | ні | FK books.id |\n| inventory_number | varchar(50) | ні |  |\n\n### students\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| id | integer | ні | PK |\n| student_card_number | varchar(50) | ні |  |\n| first_name | varchar(100) | ні |  |\n| last_name | varchar(100) | ні |  |\n| email | varchar(255) | ні |  |\n\n### loans\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| id | integer | ні | PK |\n| copy_id | integer | ні | FK book_copies.id |\n| student_id | integer | ні | FK students.id |\n| loan_date | date | ні |  |\n| due_date | date | ні |  |\n| return_date | date | так |  |\n\n### fines\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| id | integer | ні | PK |\n| loan_id | integer | ні | FK loans.id |\n| amount | numeric(10,2) | ні |  |\n| issued_date | date | ні |  |\n| is_paid | boolean | ні |  |\n\n## Індекси\n\n- book_authors (author_id): Індекс для зовнішнього ключа author_id для швидкого пошуку всіх книг конкретного автора та оптимізації JOIN-запитів.\n- UNIQUE book_copies (inventory_number): Забезпечення унікальності інвентарного номера фізичного примірника книги та швидкого пошуку під час видачі чи інвентаризації.\n- book_copies (book_id): Індекс для зовнішнього ключа book_id для швидкого пошуку наявних примірників обраної книги.\n- UNIQUE students (student_card_number): Забезпечення бізнес-правила унікальності номера студентського квитка та швидкого пошуку студента під час обслуговування.\n- loans (student_id): Індекс для зовнішнього ключа student_id для перевірки списку активних позик та історії користування бібліотекою студентом.\n- loans (copy_id): Індекс для зовнішнього ключа copy_id для швидкого визначення поточного статусу та історії видач конкретного примірника.\n- fines (loan_id): Індекс для зовнішнього ключа loan_id для швидкої перевірки наявності штрафів, пов'язаних із певною видачею книги.\n\n## Нормалізація: 3NF\n\nЗауважень немає.\n\n## Припущення\n\n- Кожна книга належить лише до одного жанру.\n- Зв'язок багато-до-багатьох між книгами та авторами реалізовано через проміжну таблицю book_authors.\n- Один фізичний примірник книги (book_copies) може одночасно перебувати в оренді не більше ніж в одній активній видачі (loans).\n- Штраф нараховується окремим записом у таблиці fines із посиланням на конкретний факт видачі (loans).\n- Якщо дата фактичного повернення книги (return_date) пізніша за планову (due_date), фіксується прострочення.\n\n## Рішення\n\nAPPROVE, чернеток: 1, причина зупинки: approved."
+    }
+  ],
+  "llm_calls": {
+    "data_modeler": 1,
+    "normalization_checker": 1,
+    "index_advisor": 1,
+    "db_reviewer": 1
+  },
+  "tokens": {
+    "data_modeler": 2892,
+    "normalization_checker": 1811,
+    "index_advisor": 2737,
+    "db_reviewer": 2485
+  },
+  "seconds": 31.17
+}

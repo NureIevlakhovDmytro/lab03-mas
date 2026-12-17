@@ -1,0 +1,343 @@
+{
+  "state": {
+    "solo": {
+      "db_schema": {
+        "title": "Система обліку лабораторних робіт та оцінювання",
+        "tables": [
+          {
+            "name": "teachers",
+            "columns": [
+              {
+                "name": "teacher_id",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "name": "full_name",
+                "type": "varchar(150)",
+                "nullable": false
+              },
+              {
+                "name": "email",
+                "type": "varchar(100)",
+                "nullable": false
+              }
+            ],
+            "primary_key": [
+              "teacher_id"
+            ],
+            "foreign_keys": []
+          },
+          {
+            "name": "academic_groups",
+            "columns": [
+              {
+                "name": "group_id",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "name": "group_code",
+                "type": "varchar(20)",
+                "nullable": false
+              }
+            ],
+            "primary_key": [
+              "group_id"
+            ],
+            "foreign_keys": []
+          },
+          {
+            "name": "students",
+            "columns": [
+              {
+                "name": "student_id",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "name": "group_id",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "name": "full_name",
+                "type": "varchar(150)",
+                "nullable": false
+              },
+              {
+                "name": "email",
+                "type": "varchar(100)",
+                "nullable": false
+              }
+            ],
+            "primary_key": [
+              "student_id"
+            ],
+            "foreign_keys": [
+              {
+                "column": "group_id",
+                "ref_table": "academic_groups",
+                "ref_column": "group_id"
+              }
+            ]
+          },
+          {
+            "name": "courses",
+            "columns": [
+              {
+                "name": "course_id",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "name": "teacher_id",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "name": "name",
+                "type": "varchar(150)",
+                "nullable": false
+              },
+              {
+                "name": "description",
+                "type": "text",
+                "nullable": true
+              }
+            ],
+            "primary_key": [
+              "course_id"
+            ],
+            "foreign_keys": [
+              {
+                "column": "teacher_id",
+                "ref_table": "teachers",
+                "ref_column": "teacher_id"
+              }
+            ]
+          },
+          {
+            "name": "course_groups",
+            "columns": [
+              {
+                "name": "course_id",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "name": "group_id",
+                "type": "integer",
+                "nullable": false
+              }
+            ],
+            "primary_key": [
+              "course_id",
+              "group_id"
+            ],
+            "foreign_keys": [
+              {
+                "column": "course_id",
+                "ref_table": "courses",
+                "ref_column": "course_id"
+              },
+              {
+                "column": "group_id",
+                "ref_table": "academic_groups",
+                "ref_column": "group_id"
+              }
+            ]
+          },
+          {
+            "name": "lab_assignments",
+            "columns": [
+              {
+                "name": "assignment_id",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "name": "course_id",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "name": "title",
+                "type": "varchar(200)",
+                "nullable": false
+              },
+              {
+                "name": "max_score",
+                "type": "smallint",
+                "nullable": false
+              },
+              {
+                "name": "deadline",
+                "type": "timestamp with time zone",
+                "nullable": false
+              }
+            ],
+            "primary_key": [
+              "assignment_id"
+            ],
+            "foreign_keys": [
+              {
+                "column": "course_id",
+                "ref_table": "courses",
+                "ref_column": "course_id"
+              }
+            ]
+          },
+          {
+            "name": "lab_submissions",
+            "columns": [
+              {
+                "name": "submission_id",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "name": "assignment_id",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "name": "student_id",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "name": "attempt_number",
+                "type": "smallint",
+                "nullable": false
+              },
+              {
+                "name": "submitted_at",
+                "type": "timestamp with time zone",
+                "nullable": false
+              },
+              {
+                "name": "solution_url",
+                "type": "varchar(500)",
+                "nullable": false
+              },
+              {
+                "name": "score",
+                "type": "smallint",
+                "nullable": true
+              },
+              {
+                "name": "teacher_comment",
+                "type": "text",
+                "nullable": true
+              },
+              {
+                "name": "graded_at",
+                "type": "timestamp with time zone",
+                "nullable": true
+              }
+            ],
+            "primary_key": [
+              "submission_id"
+            ],
+            "foreign_keys": [
+              {
+                "column": "assignment_id",
+                "ref_table": "lab_assignments",
+                "ref_column": "assignment_id"
+              },
+              {
+                "column": "student_id",
+                "ref_table": "students",
+                "ref_column": "student_id"
+              }
+            ]
+          }
+        ],
+        "assumptions": [
+          "Кожен курс веде один основний викладач, який і оцінює подані лабораторні роботи.",
+          "Студент належить рівно до однієї академічної групи.",
+          "Дисципліна може викладатися одночасно кільком академічним групам.",
+          "Кожна повторна здача фіксується як новий запис зі збільшеним номером спроби attempt_number.",
+          "Оцінка та коментар заповнюються викладачем після перевірки, тому початково можуть бути NULL."
+        ]
+      },
+      "norm_review": {
+        "normal_form": "3NF",
+        "issues": []
+      },
+      "index_review": {
+        "indexes": [
+          {
+            "table": "lab_submissions",
+            "columns": [
+              "assignment_id",
+              "student_id",
+              "attempt_number"
+            ],
+            "unique": true,
+            "reason": "Запобігання дублюванню номера спроби для одного студента в межах лабораторної та оптимізація вибірки історії здач."
+          },
+          {
+            "table": "lab_submissions",
+            "columns": [
+              "student_id"
+            ],
+            "unique": false,
+            "reason": "Прискорення фільтрації всіх зданих робіт конкретного студента у кабінеті студента."
+          },
+          {
+            "table": "lab_submissions",
+            "columns": [
+              "assignment_id",
+              "score"
+            ],
+            "unique": false,
+            "reason": "Швидкий пошук неперевірених робіт (score IS NULL) для викладача за конкретною лабораторною."
+          },
+          {
+            "table": "students",
+            "columns": [
+              "group_id"
+            ],
+            "unique": false,
+            "reason": "Оптимізація вибірки списку студентів під час перегляду успішності академічної групи."
+          },
+          {
+            "table": "lab_assignments",
+            "columns": [
+              "course_id",
+              "deadline"
+            ],
+            "unique": false,
+            "reason": "Швидке сортування та відображення завдань курсу за терміном здачі."
+          },
+          {
+            "table": "teachers",
+            "columns": [
+              "email"
+            ],
+            "unique": true,
+            "reason": "Забезпечення унікальності електронної пошти викладачів та прискорення процесу автентифікації."
+          }
+        ]
+      }
+    }
+  },
+  "trace": [
+    {
+      "t": 10.05,
+      "author": "solo",
+      "node": "solo@1",
+      "route": null,
+      "text": "{\n  \"db_schema\": {\n    \"title\": \"Система обліку лабораторних робіт та оцінювання\",\n    \"tables\": [\n      {\n        \"name\": \"teachers\",\n        \"columns\": [\n          {\"name\": \"teacher_id\", \"type\": \"integer\", \"nullable\": false},\n          {\"name\": \"full_name\", \"type\": \"varchar(150)\", \"nullable\": false},\n          {\"name\": \"email\", \"type\": \"varchar(100)\", \"nullable\": false}\n        ],\n        \"primary_key\": [\"teacher_id\"],\n        \"foreign_keys\": []\n      },\n      {\n        \"name\": \"academic_groups\",\n        \"columns\": [\n          {\"name\": \"group_id\", \"type\": \"integer\", \"nullable\": false},\n          {\"name\": \"group_code\", \"type\": \"varchar(20)\", \"nullable\": false}\n        ],\n        \"primary_key\": [\"group_id\"],\n        \"foreign_keys\": []\n      },\n      {\n        \"name\": \"students\",\n        \"columns\": [\n          {\"name\": \"student_id\", \"type\": \"integer\", \"nullable\": false},\n          {\"name\": \"group_id\", \"type\": \"integer\", \"nullable\": false},\n          {\"name\": \"full_name\", \"type\": \"varchar(150)\", \"nullable\": false},\n          {\"name\": \"email\", \"type\": \"varchar(100)\", \"nullable\": false}\n        ],\n        \"primary_key\": [\"student_id\"],\n        \"foreign_keys\": [\n          {\"column\": \"group_id\", \"ref_table\": \"academic_groups\", \"ref_column\": \"group_id\"}\n        ]\n      },\n      {\n        \"name\": \"courses\",\n        \"columns\": [\n          {\"name\": \"course_id\", \"type\": \"integer\", \"nullable\": false},\n          {\"name\": \"teacher_id\", \"type\": \"integer\", \"nullable\": false},\n          {\"name\": \"name\", \"type\": \"varchar(150)\", \"nullable\": false},\n          {\"name\": \"description\", \"type\": \"text\", \"nullable\": true}\n        ],\n        \"primary_key\": [\"course_id\"],\n        \"foreign_keys\": [\n          {\"column\": \"teacher_id\", \"ref_table\": \"teachers\", \"ref_column\": \"teacher_id\"}\n        ]\n      },\n      {\n        \"name\": \"course_groups\",\n        \"columns\": [\n          {\"name\": \"course_id\", \"type\": \"integer\", \"nullable\": false},\n          {\"name\": \"group_id\", \"type\": \"integer\", \"nullable\": false}\n        ],\n        \"primary_key\": [\"course_id\", \"group_id\"],\n        \"foreign_keys\": [\n          {\"column\": \"course_id\", \"ref_table\": \"courses\", \"ref_column\": \"course_id\"},\n          {\"column\": \"group_id\", \"ref_table\": \"academic_groups\", \"ref_column\": \"group_id\"}\n        ]\n      },\n      {\n        \"name\": \"lab_assignments\",\n        \"columns\": [\n          {\"name\": \"assignment_id\", \"type\": \"integer\", \"nullable\": false},\n          {\"name\": \"course_id\", \"type\": \"integer\", \"nullable\": false},\n          {\"name\": \"title\", \"type\": \"varchar(200)\", \"nullable\": false},\n          {\"name\": \"max_score\", \"type\": \"smallint\", \"nullable\": false},\n          {\"name\": \"deadline\", \"type\": \"timestamp with time zone\", \"nullable\": false}\n        ],\n        \"primary_key\": [\"assignment_id\"],\n        \"foreign_keys\": [\n          {\"column\": \"course_id\", \"ref_table\": \"courses\", \"ref_column\": \"course_id\"}\n        ]\n      },\n      {\n        \"name\": \"lab_submissions\",\n        \"columns\": [\n          {\"name\": \"submission_id\", \"type\": \"integer\", \"nullable\": false},\n          {\"name\": \"assignment_id\", \"type\": \"integer\", \"nullable\": false},\n          {\"name\": \"student_id\", \"type\": \"integer\", \"nullable\": false},\n          {\"name\": \"attempt_number\", \"type\": \"smallint\", \"nullable\": false},\n          {\"name\": \"submitted_at\", \"type\": \"timestamp with time zone\", \"nullable\": false},\n          {\"name\": \"solution_url\", \"type\": \"varchar(500)\", \"nullable\": false},\n          {\"name\": \"score\", \"type\": \"smallint\", \"nullable\": true},\n          {\"name\": \"teacher_comment\", \"type\": \"text\", \"nullable\": true},\n          {\"name\": \"graded_at\", \"type\": \"timestamp with time zone\", \"nullable\": true}\n        ],\n        \"primary_key\": [\"submission_id\"],\n        \"foreign_keys\": [\n          {\"column\": \"assignment_id\", \"ref_table\": \"lab_assignments\", \"ref_column\": \"assignment_id\"},\n          {\"column\": \"student_id\", \"ref_table\": \"students\", \"ref_column\": \"student_id\"}\n        ]\n      }\n    ],\n    \"assumptions\": [\n      \"Кожен курс веде один основний викладач, який і оцінює подані лабораторні роботи.\",\n      \"Студент належить рівно до однієї академічної групи.\",\n      \"Дисципліна може викладатися одночасно кільком академічним групам.\",\n      \"Кожна повторна здача фіксується як новий запис зі збільшеним номером спроби attempt_number.\",\n      \"Оцінка та коментар заповнюються викладачем після перевірки, тому початково можуть бути NULL.\"\n    ]\n  },\n  \"norm_review\": {\n    \"normal_form\": \"3NF\",\n    \"issues\": []\n  },\n  \"index_review\": {\n    \"indexes\": [\n      {\n        \"table\": \"lab_submissions\",\n        \"columns\": [\"assignment_id\", \"student_id\", \"attempt_number\"],\n        \"unique\": true,\n        \"reason\": \"Запобігання дублюванню номера спроби для одного студента в межах лабораторної та оптимізація вибірки історії здач.\"\n      },\n      {\n        \"table\": \"lab_submissions\",\n        \"columns\": [\"student_id\"],\n        \"unique\": false,\n        \"reason\": \"Прискорення фільтрації всіх зданих робіт конкретного студента у кабінеті студента.\"\n      },\n      {\n        \"table\": \"lab_submissions\",\n        \"columns\": [\"assignment_id\", \"score\"],\n        \"unique\": false,\n        \"reason\": \"Швидкий пошук неперевірених робіт (score IS NULL) для викладача за конкретною лабораторною.\"\n      },\n      {\n        \"table\": \"students\",\n        \"columns\": [\"group_id\"],\n        \"unique\": false,\n        \"reason\": \"Оптимізація вибірки списку студентів під час перегляду успішності академічної групи.\"\n      },\n      {\n        \"table\": \"lab_assignments\",\n        \"columns\": [\"course_id\", \"deadline\"],\n        \"unique\": false,\n        \"reason\": \"Швидке сортування та відображення завдань курсу за терміном здачі.\"\n      },\n      {\n        \"table\": \"teachers\",\n        \"columns\": [\"email\"],\n        \"unique\": true,\n        \"reason\": \"Забезпечення унікальності електронної пошти викладачів та прискорення процесу автентифікації.\"\n      }\n    ]\n  }\n}"
+    }
+  ],
+  "llm_calls": {
+    "solo": 1
+  },
+  "tokens": {
+    "solo": 2405
+  },
+  "seconds": 10.05
+}

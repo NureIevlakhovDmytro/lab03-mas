@@ -1,0 +1,369 @@
+{
+  "state": {
+    "drafts": 1,
+    "feedback": "",
+    "format_issues": [],
+    "request": "Інтернет-магазин: покупці оформлюють замовлення з кількох товарів. Товари поділено на категорії, ціна товару може змінюватися, але в замовленні зберігається ціна на момент покупки. Замовлення має статус і адресу доставки.",
+    "db_schema": {
+      "title": "База даних інтернет-магазину",
+      "tables": [
+        {
+          "name": "customers",
+          "columns": [
+            {
+              "name": "customer_id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "first_name",
+              "type": "varchar(100)",
+              "nullable": false
+            },
+            {
+              "name": "last_name",
+              "type": "varchar(100)",
+              "nullable": false
+            },
+            {
+              "name": "email",
+              "type": "varchar(255)",
+              "nullable": false
+            },
+            {
+              "name": "phone",
+              "type": "varchar(50)",
+              "nullable": true
+            }
+          ],
+          "primary_key": [
+            "customer_id"
+          ],
+          "foreign_keys": []
+        },
+        {
+          "name": "categories",
+          "columns": [
+            {
+              "name": "category_id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "name",
+              "type": "varchar(100)",
+              "nullable": false
+            },
+            {
+              "name": "description",
+              "type": "text",
+              "nullable": true
+            }
+          ],
+          "primary_key": [
+            "category_id"
+          ],
+          "foreign_keys": []
+        },
+        {
+          "name": "products",
+          "columns": [
+            {
+              "name": "product_id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "category_id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "name",
+              "type": "varchar(255)",
+              "nullable": false
+            },
+            {
+              "name": "current_price",
+              "type": "numeric(12,2)",
+              "nullable": false
+            },
+            {
+              "name": "is_active",
+              "type": "boolean",
+              "nullable": false
+            }
+          ],
+          "primary_key": [
+            "product_id"
+          ],
+          "foreign_keys": [
+            {
+              "column": "category_id",
+              "ref_table": "categories",
+              "ref_column": "category_id"
+            }
+          ]
+        },
+        {
+          "name": "order_statuses",
+          "columns": [
+            {
+              "name": "status_id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "code",
+              "type": "varchar(50)",
+              "nullable": false
+            },
+            {
+              "name": "name",
+              "type": "varchar(100)",
+              "nullable": false
+            }
+          ],
+          "primary_key": [
+            "status_id"
+          ],
+          "foreign_keys": []
+        },
+        {
+          "name": "orders",
+          "columns": [
+            {
+              "name": "order_id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "customer_id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "status_id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "delivery_address",
+              "type": "text",
+              "nullable": false
+            },
+            {
+              "name": "created_at",
+              "type": "timestamp with time zone",
+              "nullable": false
+            }
+          ],
+          "primary_key": [
+            "order_id"
+          ],
+          "foreign_keys": [
+            {
+              "column": "customer_id",
+              "ref_table": "customers",
+              "ref_column": "customer_id"
+            },
+            {
+              "column": "status_id",
+              "ref_table": "order_statuses",
+              "ref_column": "status_id"
+            }
+          ]
+        },
+        {
+          "name": "order_items",
+          "columns": [
+            {
+              "name": "order_id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "product_id",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "name": "unit_price",
+              "type": "numeric(12,2)",
+              "nullable": false
+            },
+            {
+              "name": "quantity",
+              "type": "integer",
+              "nullable": false
+            }
+          ],
+          "primary_key": [
+            "order_id",
+            "product_id"
+          ],
+          "foreign_keys": [
+            {
+              "column": "order_id",
+              "ref_table": "orders",
+              "ref_column": "order_id"
+            },
+            {
+              "column": "product_id",
+              "ref_table": "products",
+              "ref_column": "product_id"
+            }
+          ]
+        }
+      ],
+      "assumptions": [
+        "Кожен товар належить лише одній категорії.",
+        "Адреса доставки зберігається у вигляді тексту безпосередньо в замовленні для фіксації місця доставки на момент замовлення.",
+        "Ціна одиниці товару на момент оформлення замовлення зберігається в полі unit_price таблиці order_items.",
+        "Кожен рядок у замовленні представляє унікальний товар, тому первинний ключ таблиці order_items є складеним (order_id, product_id)."
+      ]
+    },
+    "norm_review": {
+      "normal_form": "3NF",
+      "issues": []
+    },
+    "index_review": {
+      "indexes": [
+        {
+          "table": "customers",
+          "columns": [
+            "email"
+          ],
+          "unique": true,
+          "reason": "Забезпечення унікальності електронної пошти клієнта та швидкого пошуку користувача під час авторизації."
+        },
+        {
+          "table": "products",
+          "columns": [
+            "category_id",
+            "is_active"
+          ],
+          "unique": false,
+          "reason": "Оптимізація вибірки активних товарів у межах конкретної категорії та підтримка зовнішнього ключа category_id."
+        },
+        {
+          "table": "orders",
+          "columns": [
+            "customer_id",
+            "created_at"
+          ],
+          "unique": false,
+          "reason": "Прискорення запитів на отримання історії замовлень клієнта, відсортованих за часом оформлення, а також підтримка зовнішнього ключа."
+        },
+        {
+          "table": "orders",
+          "columns": [
+            "status_id"
+          ],
+          "unique": false,
+          "reason": "Оптимізація фільтрації замовлень за статусом обробки та прискорення операцій з'єднання по зовнішньому ключу status_id."
+        },
+        {
+          "table": "order_items",
+          "columns": [
+            "product_id"
+          ],
+          "unique": false,
+          "reason": "Підтримка зовнішнього ключа product_id та оптимізація пошуку всіх замовлень, у яких фігурує вказаний товар."
+        },
+        {
+          "table": "order_statuses",
+          "columns": [
+            "code"
+          ],
+          "unique": true,
+          "reason": "Забезпечення унікальності коду статусу замовлення для бізнес-правил та прискорення пошуку за системним кодом."
+        }
+      ]
+    },
+    "verdict": {
+      "decision": "APPROVE",
+      "comments": []
+    },
+    "stop_reason": "approved",
+    "report": "# База даних інтернет-магазину\n\n## Таблиці\n\n### customers\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| customer_id | integer | ні | PK |\n| first_name | varchar(100) | ні |  |\n| last_name | varchar(100) | ні |  |\n| email | varchar(255) | ні |  |\n| phone | varchar(50) | так |  |\n\n### categories\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| category_id | integer | ні | PK |\n| name | varchar(100) | ні |  |\n| description | text | так |  |\n\n### products\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| product_id | integer | ні | PK |\n| category_id | integer | ні | FK categories.category_id |\n| name | varchar(255) | ні |  |\n| current_price | numeric(12,2) | ні |  |\n| is_active | boolean | ні |  |\n\n### order_statuses\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| status_id | integer | ні | PK |\n| code | varchar(50) | ні |  |\n| name | varchar(100) | ні |  |\n\n### orders\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| order_id | integer | ні | PK |\n| customer_id | integer | ні | FK customers.customer_id |\n| status_id | integer | ні | FK order_statuses.status_id |\n| delivery_address | text | ні |  |\n| created_at | timestamp with time zone | ні |  |\n\n### order_items\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| order_id | integer | ні | PK, FK orders.order_id |\n| product_id | integer | ні | PK, FK products.product_id |\n| unit_price | numeric(12,2) | ні |  |\n| quantity | integer | ні |  |\n\n## Індекси\n\n- UNIQUE customers (email): Забезпечення унікальності електронної пошти клієнта та швидкого пошуку користувача під час авторизації.\n- products (category_id, is_active): Оптимізація вибірки активних товарів у межах конкретної категорії та підтримка зовнішнього ключа category_id.\n- orders (customer_id, created_at): Прискорення запитів на отримання історії замовлень клієнта, відсортованих за часом оформлення, а також підтримка зовнішнього ключа.\n- orders (status_id): Оптимізація фільтрації замовлень за статусом обробки та прискорення операцій з'єднання по зовнішньому ключу status_id.\n- order_items (product_id): Підтримка зовнішнього ключа product_id та оптимізація пошуку всіх замовлень, у яких фігурує вказаний товар.\n- UNIQUE order_statuses (code): Забезпечення унікальності коду статусу замовлення для бізнес-правил та прискорення пошуку за системним кодом.\n\n## Нормалізація: 3NF\n\nЗауважень немає.\n\n## Припущення\n\n- Кожен товар належить лише одній категорії.\n- Адреса доставки зберігається у вигляді тексту безпосередньо в замовленні для фіксації місця доставки на момент замовлення.\n- Ціна одиниці товару на момент оформлення замовлення зберігається в полі unit_price таблиці order_items.\n- Кожен рядок у замовленні представляє унікальний товар, тому первинний ключ таблиці order_items є складеним (order_id, product_id).\n\n## Рішення\n\nAPPROVE, чернеток: 1, причина зупинки: approved."
+  },
+  "trace": [
+    {
+      "t": 0.0,
+      "author": "db_schema_team",
+      "node": "intake@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 10.7,
+      "author": "data_modeler",
+      "node": "data_modeler@1",
+      "route": null,
+      "text": "{\n  \"title\": \"База даних інтернет-магазину\",\n  \"tables\": [\n    {\n      \"name\": \"customers\",\n      \"columns\": [\n        {\n          \"name\": \"customer_id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"first_name\",\n          \"type\": \"varchar(100)\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"last_name\",\n          \"type\": \"varchar(100)\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"email\",\n          \"type\": \"varchar(255)\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"phone\",\n          \"type\": \"varchar(50)\",\n          \"nullable\": true\n        }\n      ],\n      \"primary_key\": [\n        \"customer_id\"\n      ],\n      \"foreign_keys\": []\n    },\n    {\n      \"name\": \"categories\",\n      \"columns\": [\n        {\n          \"name\": \"category_id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"name\",\n          \"type\": \"varchar(100)\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"description\",\n          \"type\": \"text\",\n          \"nullable\": true\n        }\n      ],\n      \"primary_key\": [\n        \"category_id\"\n      ],\n      \"foreign_keys\": []\n    },\n    {\n      \"name\": \"products\",\n      \"columns\": [\n        {\n          \"name\": \"product_id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"category_id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"name\",\n          \"type\": \"varchar(255)\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"current_price\",\n          \"type\": \"numeric(12,2)\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"is_active\",\n          \"type\": \"boolean\",\n          \"nullable\": false\n        }\n      ],\n      \"primary_key\": [\n        \"product_id\"\n      ],\n      \"foreign_keys\": [\n        {\n          \"column\": \"category_id\",\n          \"ref_table\": \"categories\",\n          \"ref_column\": \"category_id\"\n        }\n      ]\n    },\n    {\n      \"name\": \"order_statuses\",\n      \"columns\": [\n        {\n          \"name\": \"status_id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"code\",\n          \"type\": \"varchar(50)\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"name\",\n          \"type\": \"varchar(100)\",\n          \"nullable\": false\n        }\n      ],\n      \"primary_key\": [\n        \"status_id\"\n      ],\n      \"foreign_keys\": []\n    },\n    {\n      \"name\": \"orders\",\n      \"columns\": [\n        {\n          \"name\": \"order_id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"customer_id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"status_id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"delivery_address\",\n          \"type\": \"text\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"created_at\",\n          \"type\": \"timestamp with time zone\",\n          \"nullable\": false\n        }\n      ],\n      \"primary_key\": [\n        \"order_id\"\n      ],\n      \"foreign_keys\": [\n        {\n          \"column\": \"customer_id\",\n          \"ref_table\": \"customers\",\n          \"ref_column\": \"customer_id\"\n        },\n        {\n          \"column\": \"status_id\",\n          \"ref_table\": \"order_statuses\",\n          \"ref_column\": \"status_id\"\n        }\n      ]\n    },\n    {\n      \"name\": \"order_items\",\n      \"columns\": [\n        {\n          \"name\": \"order_id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"product_id\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"unit_price\",\n          \"type\": \"numeric(12,2)\",\n          \"nullable\": false\n        },\n        {\n          \"name\": \"quantity\",\n          \"type\": \"integer\",\n          \"nullable\": false\n        }\n      ],\n      \"primary_key\": [\n        \"order_id\",\n        \"product_id\"\n      ],\n      \"foreign_keys\": [\n        {\n          \"column\": \"order_id\",\n          \"ref_table\": \"orders\",\n          \"ref_column\": \"order_id\"\n        },\n        {\n          \"column\": \"product_id\",\n          \"ref_table\": \"products\",\n          \"ref_column\": \"product_id\"\n        }\n      ]\n    }\n  ],\n  \"assumptions\": [\n    \"Кожен товар належить лише одній категорії.\",\n    \"Адреса доставки зберігається у вигляді тексту безпосередньо в замовленні для фіксації місця доставки на момент замовлення.\",\n    \"Ціна одиниці товару на момент оформлення замовлення зберігається в полі unit_price таблиці order_items.\",\n    \"Кожен рядок у замовленні представляє унікальний товар, тому первинний ключ таблиці order_items є складеним (order_id, product_id).\"\n  ]\n}"
+    },
+    {
+      "t": 10.71,
+      "author": "db_schema_team",
+      "node": "schema_check@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 15.44,
+      "author": "normalization_checker",
+      "node": "normalization_checker@1",
+      "route": null,
+      "text": "{\"normal_form\": \"3NF\", \"issues\": []}"
+    },
+    {
+      "t": 20.89,
+      "author": "index_advisor",
+      "node": "index_advisor@1",
+      "route": null,
+      "text": "{\n  \"indexes\": [\n    {\n      \"table\": \"customers\",\n      \"columns\": [\"email\"],\n      \"unique\": true,\n      \"reason\": \"Забезпечення унікальності електронної пошти клієнта та швидкого пошуку користувача під час авторизації.\"\n    },\n    {\n      \"table\": \"products\",\n      \"columns\": [\"category_id\", \"is_active\"],\n      \"unique\": false,\n      \"reason\": \"Оптимізація вибірки активних товарів у межах конкретної категорії та підтримка зовнішнього ключа category_id.\"\n    },\n    {\n      \"table\": \"orders\",\n      \"columns\": [\"customer_id\", \"created_at\"],\n      \"unique\": false,\n      \"reason\": \"Прискорення запитів на отримання історії замовлень клієнта, відсортованих за часом оформлення, а також підтримка зовнішнього ключа.\"\n    },\n    {\n      \"table\": \"orders\",\n      \"columns\": [\"status_id\"],\n      \"unique\": false,\n      \"reason\": \"Оптимізація фільтрації замовлень за статусом обробки та прискорення операцій з'єднання по зовнішньому ключу status_id.\"\n    },\n    {\n      \"table\": \"order_items\",\n      \"columns\": [\"product_id\"],\n      \"unique\": false,\n      \"reason\": \"Підтримка зовнішнього ключа product_id та оптимізація пошуку всіх замовлень, у яких фігурує вказаний товар.\"\n    },\n    {\n      \"table\": \"order_statuses\",\n      \"columns\": [\"code\"],\n      \"unique\": true,\n      \"reason\": \"Забезпечення унікальності коду статусу замовлення для бізнес-правил та прискорення пошуку за системним кодом.\"\n    }\n  ]\n}"
+    },
+    {
+      "t": 20.89,
+      "author": "db_schema_team",
+      "node": "reviews@1",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 25.65,
+      "author": "db_reviewer",
+      "node": "db_reviewer@1",
+      "route": null,
+      "text": "{\"decision\": \"APPROVE\", \"comments\": []}"
+    },
+    {
+      "t": 25.65,
+      "author": "db_schema_team",
+      "node": "gate@1",
+      "route": "publish",
+      "text": ""
+    },
+    {
+      "t": 25.65,
+      "author": "db_schema_team",
+      "node": "publish@1",
+      "route": null,
+      "text": "# База даних інтернет-магазину\n\n## Таблиці\n\n### customers\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| customer_id | integer | ні | PK |\n| first_name | varchar(100) | ні |  |\n| last_name | varchar(100) | ні |  |\n| email | varchar(255) | ні |  |\n| phone | varchar(50) | так |  |\n\n### categories\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| category_id | integer | ні | PK |\n| name | varchar(100) | ні |  |\n| description | text | так |  |\n\n### products\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| product_id | integer | ні | PK |\n| category_id | integer | ні | FK categories.category_id |\n| name | varchar(255) | ні |  |\n| current_price | numeric(12,2) | ні |  |\n| is_active | boolean | ні |  |\n\n### order_statuses\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| status_id | integer | ні | PK |\n| code | varchar(50) | ні |  |\n| name | varchar(100) | ні |  |\n\n### orders\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| order_id | integer | ні | PK |\n| customer_id | integer | ні | FK customers.customer_id |\n| status_id | integer | ні | FK order_statuses.status_id |\n| delivery_address | text | ні |  |\n| created_at | timestamp with time zone | ні |  |\n\n### order_items\n\n| Поле | Тип | NULL | Ключ |\n| --- | --- | --- | --- |\n| order_id | integer | ні | PK, FK orders.order_id |\n| product_id | integer | ні | PK, FK products.product_id |\n| unit_price | numeric(12,2) | ні |  |\n| quantity | integer | ні |  |\n\n## Індекси\n\n- UNIQUE customers (email): Забезпечення унікальності електронної пошти клієнта та швидкого пошуку користувача під час авторизації.\n- products (category_id, is_active): Оптимізація вибірки активних товарів у межах конкретної категорії та підтримка зовнішнього ключа category_id.\n- orders (customer_id, created_at): Прискорення запитів на отримання історії замовлень клієнта, відсортованих за часом оформлення, а також підтримка зовнішнього ключа.\n- orders (status_id): Оптимізація фільтрації замовлень за статусом обробки та прискорення операцій з'єднання по зовнішньому ключу status_id.\n- order_items (product_id): Підтримка зовнішнього ключа product_id та оптимізація пошуку всіх замовлень, у яких фігурує вказаний товар.\n- UNIQUE order_statuses (code): Забезпечення унікальності коду статусу замовлення для бізнес-правил та прискорення пошуку за системним кодом.\n\n## Нормалізація: 3NF\n\nЗауважень немає.\n\n## Припущення\n\n- Кожен товар належить лише одній категорії.\n- Адреса доставки зберігається у вигляді тексту безпосередньо в замовленні для фіксації місця доставки на момент замовлення.\n- Ціна одиниці товару на момент оформлення замовлення зберігається в полі unit_price таблиці order_items.\n- Кожен рядок у замовленні представляє унікальний товар, тому первинний ключ таблиці order_items є складеним (order_id, product_id).\n\n## Рішення\n\nAPPROVE, чернеток: 1, причина зупинки: approved."
+    }
+  ],
+  "llm_calls": {
+    "data_modeler": 1,
+    "normalization_checker": 1,
+    "index_advisor": 1,
+    "db_reviewer": 1
+  },
+  "tokens": {
+    "data_modeler": 1954,
+    "normalization_checker": 1442,
+    "index_advisor": 2148,
+    "db_reviewer": 2179
+  },
+  "seconds": 25.65
+}

@@ -1,0 +1,11 @@
+id,system,tables,columns,foreign_keys,schema_issues,normal_form,norm_issues,indexes,index_issues,drafts,stop_reason,llm_calls,tokens,seconds
+R1,team,8,30,7,0,3NF,0,7,0,1,approved,4,9925,31.17
+R1,solo,8,31,7,0,3NF,0,6,0,1,single call,1,2055,13.04
+R2,team,6,25,5,0,3NF,0,6,0,1,approved,4,7723,25.65
+R2,solo,6,23,5,0,3NF,0,6,0,1,single call,1,3276,22.54
+R3,team,7,31,6,0,3NF,0,6,0,1,approved,4,9112,32.23
+R3,solo,7,31,6,0,3NF,0,6,0,1,single call,1,2350,13.45
+R4,team,6,27,5,0,3NF,0,6,0,1,approved,4,8665,32.79
+R4,solo,7,29,7,0,3NF,0,6,0,1,single call,1,2405,10.05
+R5,team,6,34,7,0,3NF,0,7,0,1,approved,4,9892,25.79
+R5,solo,6,34,7,0,3NF,0,6,0,1,single call,1,2569,14.79

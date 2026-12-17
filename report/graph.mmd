@@ -1,0 +1,18 @@
+flowchart TD
+    START([START]) --> intake[intake<br/>функція]
+    intake -- reject --> reject[reject<br/>функція]
+    intake -- ok --> modeler(data_modeler<br/>LLM)
+    modeler --> check[schema_check<br/>функція]
+    check -- fix --> modeler
+    check -- ok --> norm(normalization_checker<br/>LLM)
+    check -- ok --> index(index_advisor<br/>LLM)
+    norm --> reviews{{reviews<br/>JoinNode}}
+    index --> reviews
+    reviews --> reviewer(db_reviewer<br/>LLM)
+    reviewer --> gate[gate<br/>функція, MAX_DRAFTS = 3]
+    gate -- revise --> modeler
+    gate -- publish --> publish[publish<br/>функція]
+    classDef llm fill:#dbe9f8,stroke:#33557a,color:#000
+    classDef fn fill:#f5f5f5,stroke:#555,color:#000
+    class modeler,norm,index,reviewer llm
+    class intake,reject,check,gate,publish,reviews,START fn

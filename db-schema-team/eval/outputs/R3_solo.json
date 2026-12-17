@@ -1,0 +1,345 @@
+{
+  "state": {
+    "solo": {
+      "db_schema": {
+        "title": "Система запису пацієнтів на прийом до лікаря",
+        "tables": [
+          {
+            "name": "patients",
+            "columns": [
+              {
+                "name": "id",
+                "type": "bigint",
+                "nullable": false
+              },
+              {
+                "name": "first_name",
+                "type": "varchar(100)",
+                "nullable": false
+              },
+              {
+                "name": "last_name",
+                "type": "varchar(100)",
+                "nullable": false
+              },
+              {
+                "name": "phone",
+                "type": "varchar(20)",
+                "nullable": false
+              },
+              {
+                "name": "email",
+                "type": "varchar(255)",
+                "nullable": true
+              },
+              {
+                "name": "date_of_birth",
+                "type": "date",
+                "nullable": false
+              }
+            ],
+            "primary_key": [
+              "id"
+            ],
+            "foreign_keys": []
+          },
+          {
+            "name": "doctors",
+            "columns": [
+              {
+                "name": "id",
+                "type": "bigint",
+                "nullable": false
+              },
+              {
+                "name": "first_name",
+                "type": "varchar(100)",
+                "nullable": false
+              },
+              {
+                "name": "last_name",
+                "type": "varchar(100)",
+                "nullable": false
+              },
+              {
+                "name": "phone",
+                "type": "varchar(20)",
+                "nullable": false
+              },
+              {
+                "name": "cabinet_number",
+                "type": "varchar(20)",
+                "nullable": true
+              }
+            ],
+            "primary_key": [
+              "id"
+            ],
+            "foreign_keys": []
+          },
+          {
+            "name": "specializations",
+            "columns": [
+              {
+                "name": "id",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "name": "name",
+                "type": "varchar(100)",
+                "nullable": false
+              },
+              {
+                "name": "description",
+                "type": "text",
+                "nullable": true
+              }
+            ],
+            "primary_key": [
+              "id"
+            ],
+            "foreign_keys": []
+          },
+          {
+            "name": "doctor_specializations",
+            "columns": [
+              {
+                "name": "doctor_id",
+                "type": "bigint",
+                "nullable": false
+              },
+              {
+                "name": "specialization_id",
+                "type": "integer",
+                "nullable": false
+              }
+            ],
+            "primary_key": [
+              "doctor_id",
+              "specialization_id"
+            ],
+            "foreign_keys": [
+              {
+                "column": "doctor_id",
+                "ref_table": "doctors",
+                "ref_column": "id"
+              },
+              {
+                "column": "specialization_id",
+                "ref_table": "specializations",
+                "ref_column": "id"
+              }
+            ]
+          },
+          {
+            "name": "doctor_schedules",
+            "columns": [
+              {
+                "name": "id",
+                "type": "bigint",
+                "nullable": false
+              },
+              {
+                "name": "doctor_id",
+                "type": "bigint",
+                "nullable": false
+              },
+              {
+                "name": "day_of_week",
+                "type": "smallint",
+                "nullable": false
+              },
+              {
+                "name": "start_time",
+                "type": "time",
+                "nullable": false
+              },
+              {
+                "name": "end_time",
+                "type": "time",
+                "nullable": false
+              }
+            ],
+            "primary_key": [
+              "id"
+            ],
+            "foreign_keys": [
+              {
+                "column": "doctor_id",
+                "ref_table": "doctors",
+                "ref_column": "id"
+              }
+            ]
+          },
+          {
+            "name": "appointments",
+            "columns": [
+              {
+                "name": "id",
+                "type": "bigint",
+                "nullable": false
+              },
+              {
+                "name": "patient_id",
+                "type": "bigint",
+                "nullable": false
+              },
+              {
+                "name": "doctor_id",
+                "type": "bigint",
+                "nullable": false
+              },
+              {
+                "name": "scheduled_at",
+                "type": "timestamp with time zone",
+                "nullable": false
+              },
+              {
+                "name": "status",
+                "type": "varchar(30)",
+                "nullable": false
+              }
+            ],
+            "primary_key": [
+              "id"
+            ],
+            "foreign_keys": [
+              {
+                "column": "patient_id",
+                "ref_table": "patients",
+                "ref_column": "id"
+              },
+              {
+                "column": "doctor_id",
+                "ref_table": "doctors",
+                "ref_column": "id"
+              }
+            ]
+          },
+          {
+            "name": "medical_records",
+            "columns": [
+              {
+                "name": "id",
+                "type": "bigint",
+                "nullable": false
+              },
+              {
+                "name": "appointment_id",
+                "type": "bigint",
+                "nullable": false
+              },
+              {
+                "name": "diagnosis",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "prescription",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp with time zone",
+                "nullable": false
+              }
+            ],
+            "primary_key": [
+              "id"
+            ],
+            "foreign_keys": [
+              {
+                "column": "appointment_id",
+                "ref_table": "appointments",
+                "ref_column": "id"
+              }
+            ]
+          }
+        ],
+        "assumptions": [
+          "Кожен візит (appointment) відповідає щонайбільше одному медичному висновку з діагнозом і призначенням.",
+          "Графік лікаря є регулярним щотижневим шаблоном, де дні тижня кодуються числами від 1 (понеділок) до 7 (неділя).",
+          "Прийом закріплюється за конкретним лікарем, навіть якщо лікар має кілька спеціалізацій.",
+          "Номер телефону пацієнта та лікаря є обов'язковим для зв'язку під час запису."
+        ]
+      },
+      "norm_review": {
+        "normal_form": "3NF",
+        "issues": []
+      },
+      "index_review": {
+        "indexes": [
+          {
+            "table": "appointments",
+            "columns": [
+              "doctor_id",
+              "scheduled_at"
+            ],
+            "unique": true,
+            "reason": "Запобігає подвійному запису до лікаря на один і той самий час та прискорює вибірку розкладу візитів лікаря."
+          },
+          {
+            "table": "appointments",
+            "columns": [
+              "patient_id",
+              "scheduled_at"
+            ],
+            "unique": false,
+            "reason": "Прискорює пошук історії записів конкретного пацієнта."
+          },
+          {
+            "table": "medical_records",
+            "columns": [
+              "appointment_id"
+            ],
+            "unique": true,
+            "reason": "Забезпечує зв'язок один-до-одного між прийомом та медичним записом і оптимізує вибірку медичної картки."
+          },
+          {
+            "table": "doctor_schedules",
+            "columns": [
+              "doctor_id",
+              "day_of_week"
+            ],
+            "unique": false,
+            "reason": "Оптимізує перевірку робочих годин лікаря під час запису на вказаний день тижня."
+          },
+          {
+            "table": "doctor_specializations",
+            "columns": [
+              "specialization_id"
+            ],
+            "unique": false,
+            "reason": "Прискорює пошук усіх лікарів за вибраною спеціальністю."
+          },
+          {
+            "table": "patients",
+            "columns": [
+              "phone"
+            ],
+            "unique": true,
+            "reason": "Забезпечує швидку ідентифікацію та пошук пацієнта під час створення нового запису за номером телефону."
+          }
+        ]
+      }
+    }
+  },
+  "trace": [
+    {
+      "t": 13.45,
+      "author": "solo",
+      "node": "solo@1",
+      "route": null,
+      "text": "{\n  \"db_schema\": {\n    \"title\": \"Система запису пацієнтів на прийом до лікаря\",\n    \"tables\": [\n      {\n        \"name\": \"patients\",\n        \"columns\": [\n          {\"name\": \"id\", \"type\": \"bigint\", \"nullable\": false},\n          {\"name\": \"first_name\", \"type\": \"varchar(100)\", \"nullable\": false},\n          {\"name\": \"last_name\", \"type\": \"varchar(100)\", \"nullable\": false},\n          {\"name\": \"phone\", \"type\": \"varchar(20)\", \"nullable\": false},\n          {\"name\": \"email\", \"type\": \"varchar(255)\", \"nullable\": true},\n          {\"name\": \"date_of_birth\", \"type\": \"date\", \"nullable\": false}\n        ],\n        \"primary_key\": [\"id\"],\n        \"foreign_keys\": []\n      },\n      {\n        \"name\": \"doctors\",\n        \"columns\": [\n          {\"name\": \"id\", \"type\": \"bigint\", \"nullable\": false},\n          {\"name\": \"first_name\", \"type\": \"varchar(100)\", \"nullable\": false},\n          {\"name\": \"last_name\", \"type\": \"varchar(100)\", \"nullable\": false},\n          {\"name\": \"phone\", \"type\": \"varchar(20)\", \"nullable\": false},\n          {\"name\": \"cabinet_number\", \"type\": \"varchar(20)\", \"nullable\": true}\n        ],\n        \"primary_key\": [\"id\"],\n        \"foreign_keys\": []\n      },\n      {\n        \"name\": \"specializations\",\n        \"columns\": [\n          {\"name\": \"id\", \"type\": \"integer\", \"nullable\": false},\n          {\"name\": \"name\", \"type\": \"varchar(100)\", \"nullable\": false},\n          {\"name\": \"description\", \"type\": \"text\", \"nullable\": true}\n        ],\n        \"primary_key\": [\"id\"],\n        \"foreign_keys\": []\n      },\n      {\n        \"name\": \"doctor_specializations\",\n        \"columns\": [\n          {\"name\": \"doctor_id\", \"type\": \"bigint\", \"nullable\": false},\n          {\"name\": \"specialization_id\", \"type\": \"integer\", \"nullable\": false}\n        ],\n        \"primary_key\": [\"doctor_id\", \"specialization_id\"],\n        \"foreign_keys\": [\n          {\"column\": \"doctor_id\", \"ref_table\": \"doctors\", \"ref_column\": \"id\"},\n          {\"column\": \"specialization_id\", \"ref_table\": \"specializations\", \"ref_column\": \"id\"}\n        ]\n      },\n      {\n        \"name\": \"doctor_schedules\",\n        \"columns\": [\n          {\"name\": \"id\", \"type\": \"bigint\", \"nullable\": false},\n          {\"name\": \"doctor_id\", \"type\": \"bigint\", \"nullable\": false},\n          {\"name\": \"day_of_week\", \"type\": \"smallint\", \"nullable\": false},\n          {\"name\": \"start_time\", \"type\": \"time\", \"nullable\": false},\n          {\"name\": \"end_time\", \"type\": \"time\", \"nullable\": false}\n        ],\n        \"primary_key\": [\"id\"],\n        \"foreign_keys\": [\n          {\"column\": \"doctor_id\", \"ref_table\": \"doctors\", \"ref_column\": \"id\"}\n        ]\n      },\n      {\n        \"name\": \"appointments\",\n        \"columns\": [\n          {\"name\": \"id\", \"type\": \"bigint\", \"nullable\": false},\n          {\"name\": \"patient_id\", \"type\": \"bigint\", \"nullable\": false},\n          {\"name\": \"doctor_id\", \"type\": \"bigint\", \"nullable\": false},\n          {\"name\": \"scheduled_at\", \"type\": \"timestamp with time zone\", \"nullable\": false},\n          {\"name\": \"status\", \"type\": \"varchar(30)\", \"nullable\": false}\n        ],\n        \"primary_key\": [\"id\"],\n        \"foreign_keys\": [\n          {\"column\": \"patient_id\", \"ref_table\": \"patients\", \"ref_column\": \"id\"},\n          {\"column\": \"doctor_id\", \"ref_table\": \"doctors\", \"ref_column\": \"id\"}\n        ]\n      },\n      {\n        \"name\": \"medical_records\",\n        \"columns\": [\n          {\"name\": \"id\", \"type\": \"bigint\", \"nullable\": false},\n          {\"name\": \"appointment_id\", \"type\": \"bigint\", \"nullable\": false},\n          {\"name\": \"diagnosis\", \"type\": \"text\", \"nullable\": false},\n          {\"name\": \"prescription\", \"type\": \"text\", \"nullable\": false},\n          {\"name\": \"created_at\", \"type\": \"timestamp with time zone\", \"nullable\": false}\n        ],\n        \"primary_key\": [\"id\"],\n        \"foreign_keys\": [\n          {\"column\": \"appointment_id\", \"ref_table\": \"appointments\", \"ref_column\": \"id\"}\n        ]\n      }\n    ],\n    \"assumptions\": [\n      \"Кожен візит (appointment) відповідає щонайбільше одному медичному висновку з діагнозом і призначенням.\",\n      \"Графік лікаря є регулярним щотижневим шаблоном, де дні тижня кодуються числами від 1 (понеділок) до 7 (неділя).\",\n      \"Прийом закріплюється за конкретним лікарем, навіть якщо лікар має кілька спеціалізацій.\",\n      \"Номер телефону пацієнта та лікаря є обов'язковим для зв'язку під час запису.\"\n    ]\n  },\n  \"norm_review\": {\n    \"normal_form\": \"3NF\",\n    \"issues\": []\n  },\n  \"index_review\": {\n    \"indexes\": [\n      {\n        \"table\": \"appointments\",\n        \"columns\": [\"doctor_id\", \"scheduled_at\"],\n        \"unique\": true,\n        \"reason\": \"Запобігає подвійному запису до лікаря на один і той самий час та прискорює вибірку розкладу візитів лікаря.\"\n      },\n      {\n        \"table\": \"appointments\",\n        \"columns\": [\"patient_id\", \"scheduled_at\"],\n        \"unique\": false,\n        \"reason\": \"Прискорює пошук історії записів конкретного пацієнта.\"\n      },\n      {\n        \"table\": \"medical_records\",\n        \"columns\": [\"appointment_id\"],\n        \"unique\": true,\n        \"reason\": \"Забезпечує зв'язок один-до-одного між прийомом та медичним записом і оптимізує вибірку медичної картки.\"\n      },\n      {\n        \"table\": \"doctor_schedules\",\n        \"columns\": [\"doctor_id\", \"day_of_week\"],\n        \"unique\": false,\n        \"reason\": \"Оптимізує перевірку робочих годин лікаря під час запису на вказаний день тижня.\"\n      },\n      {\n        \"table\": \"doctor_specializations\",\n        \"columns\": [\"specialization_id\"],\n        \"unique\": false,\n        \"reason\": \"Прискорює пошук усіх лікарів за вибраною спеціальністю.\"\n      },\n      {\n        \"table\": \"patients\",\n        \"columns\": [\"phone\"],\n        \"unique\": true,\n        \"reason\": \"Забезпечує швидку ідентифікацію та пошук пацієнта під час створення нового запису за номером телефону.\"\n      }\n    ]\n  }\n}"
+    }
+  ],
+  "llm_calls": {
+    "solo": 1
+  },
+  "tokens": {
+    "solo": 2350
+  },
+  "seconds": 13.45
+}
