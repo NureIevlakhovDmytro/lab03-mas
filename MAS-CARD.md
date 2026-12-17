@@ -6,7 +6,7 @@
 - Дата: 17.12.2026
 - Автор: Євлахов Дмитро Юрійович, група ПЗПІз-23-1, e-mail dmytro.ievlakhov@nure.ua
 - Ліцензія: MIT
-- Посилання на архів: <додається після завантаження>
+- Посилання на архів: https://drive.google.com/drive/folders/1R3vgOiifrtX_31dkcWjfV77G7g9oys0c; репозиторій https://github.com/NureIevlakhovDmytro/lab03-mas
 
 ## 2. Призначення
 - Задача: побудувати схему реляційної БД за текстовим описом предметної області
